@@ -97,6 +97,7 @@ import Shop from "./pages/client/Shop";
 import SingleProduct from "./pages/client/SingleProduct";
 import Cart from "./pages/client/Cart";
 import RequireAuth from "./components/client/Requireauth";
+import Download from "./pages/client/Download";
 
 /* ───────── loaded only when opened (keeps the customer app small) ───────── */
 // signed-in customer pages
@@ -127,6 +128,7 @@ function App() {
       <Routes>
         {/* Public: anyone can browse and fill a cart */}
         <Route path="/" element={<Home />} />
+        <Route path="/download" element={<Download />} />
         <Route path="/shop" element={<Shop />} />
         <Route path="/product/:id" element={<SingleProduct />} />
         <Route path="/cart" element={<Cart />} />

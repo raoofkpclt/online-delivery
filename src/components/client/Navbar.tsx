@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
+import { Capacitor } from "@capacitor/core";
 import { useAuth } from "../../routes/AuthContext"; // ← adjust paths to where this file lives
 import { getErrorMessage, logoutUser } from "../../service/authService";
 import { getActiveOffers } from "../../service/offerService";
@@ -65,6 +66,7 @@ const ICONS = {
   search: "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14ZM20 20l-4-4",
   leaf: "M5 19c0-8 5-14 15-14 0 10-6 15-14 15M5 19c2-5 5-8 9-10",
   bell: "M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0",
+  getapp: "M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2ZM12 7.5v6M9.5 11l2.5 2.5 2.5-2.5M10.5 18.5h3",
 } as const;
 
 function Icon({ name, className = "h-5 w-5" }: { name: keyof typeof ICONS; className?: string }) {
@@ -104,6 +106,66 @@ function Logo({ className = "" }: { className?: string }) {
         />
       )}
     </Link>
+  );
+}
+
+/** Compact "Get app" pill: small to look at, with an extended tap area so it is easy to hit on a phone. */
+// function GetAppButton() {
+//   return (
+//     <Link
+//       to="/download"
+//       aria-label="Get the Rahath app"
+//       className="relative inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-gradient-to-b from-emerald-500 to-emerald-700 pl-2.5 pr-3.5 text-[13px] font-semibold text-white shadow-[0_1px_2px_rgba(6,78,59,0.35),inset_0_1px_0_rgba(255,255,255,0.28)] ring-1 ring-emerald-800/30 transition duration-150 after:absolute after:inset-x-0 after:-inset-y-2 hover:from-emerald-500 hover:to-emerald-800 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:active:scale-100"
+//     >
+//       <Icon name="getapp" className="h-4 w-4" />
+//       Get app
+//     </Link>
+//   );
+// }
+
+/* ───────── rotating announcement bar ───────── */
+type PromoSlide = { key: string; node: ReactNode };
+
+/**
+ * Shows one announcement at a time and switches every few seconds.
+ * All slides share one grid cell, so the bar never changes height while it switches.
+ * It pauses while a finger or mouse is on it, and switches instantly for people who prefer reduced motion.
+ */
+function PromoRotator({ slides }: { slides: PromoSlide[] }) {
+  const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const count = slides.length;
+  const active = count > 0 ? index % count : 0;
+
+  useEffect(() => {
+    if (count < 2 || paused) return;
+    const t = window.setInterval(() => setIndex((i) => i + 1), 4500);
+    return () => window.clearInterval(t);
+  }, [count, paused]);
+
+  return (
+    <div
+      className="grid"
+      role="region"
+      aria-label="Announcements"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
+      onTouchStart={() => setPaused(true)}
+      onTouchEnd={() => setPaused(false)}
+    >
+      {slides.map((slide, i) => (
+        <div
+          key={slide.key}
+          className={`col-start-1 row-start-1 flex items-center justify-center transition-[opacity,transform,visibility] duration-500 motion-reduce:transition-none ${
+            i === active ? "visible translate-y-0 opacity-100" : "invisible -translate-y-2 opacity-0"
+          }`}
+        >
+          <span>{slide.node}</span>
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -171,6 +233,12 @@ export default function Navbar({ cartCount = 0, categories = [], promo }: Navbar
   const [freeDelivery, setFreeDelivery] = useState<Offer | null>(null);
   const accountRef = useRef<HTMLDivElement>(null);
 
+  // show "Get app" only on the website: not inside the phone app, not on a Home Screen install, not on the download page itself
+  const [canInstall] = useState(
+    () => !Capacitor.isNativePlatform() && !window.matchMedia("(display-mode: standalone)").matches,
+  );
+  const showGetApp = canInstall && pathname !== "/download";
+
   // the live free-delivery offer shown in the top bar
   useEffect(() => {
     let alive = true;
@@ -195,6 +263,32 @@ export default function Navbar({ cartCount = 0, categories = [], promo }: Navbar
   const params = new URLSearchParams(search);
   const activeCategory = onShop ? params.get("category") : null;
   const chips = categories.slice(0, 12);
+
+  // announcement bar: the offer / default message, plus the app download message on the website
+  const promoSlides: PromoSlide[] = promo
+    ? [{ key: "promo", node: promo }]
+    : [
+        ...(freeDelivery ? [{ key: "offer", node: <>🚚 {offerText(freeDelivery)}</> }] : []),
+        { key: "default", node: DEFAULT_PROMO },
+      ];
+  const slides: PromoSlide[] = showGetApp
+    ? [
+        ...promoSlides,
+        {
+          key: "app",
+          node: (
+            <Link
+              to="/download"
+              className="inline-flex items-center gap-1.5 rounded-full px-2 py-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+            >
+              <span aria-hidden="true">📲</span>
+              Get the Rahath app
+              <span className="font-semibold underline underline-offset-2">Download</span>
+            </Link>
+          ),
+        },
+      ]
+    : promoSlides;
 
   // close the account menu when the page changes
   useEffect(() => {
@@ -275,18 +369,9 @@ export default function Navbar({ cartCount = 0, categories = [], promo }: Navbar
       */}
       <div aria-hidden="true" className="fixed inset-x-0 top-0 z-[60] h-[env(safe-area-inset-top)] bg-emerald-700" />
 
-      {/* promo bar */}
-      <div className="bg-emerald-700 px-4 pb-2 pt-[calc(env(safe-area-inset-top)+0.5rem)] text-center text-xs font-medium text-white sm:text-sm">
-        {promo ? (
-          promo
-        ) : freeDelivery ? (
-          <>
-            🚚 {offerText(freeDelivery)}
-            <span className="hidden sm:inline"> · Cash on delivery available</span>
-          </>
-        ) : (
-          DEFAULT_PROMO
-        )}
+      {/* promo bar: switches between the offer, the default message and the app download message */}
+      <div className="bg-emerald-700 px-4 pb-1.5 pt-[calc(env(safe-area-inset-top)+0.375rem)] text-center text-xs font-medium text-white sm:text-sm">
+        <PromoRotator slides={slides} />
       </div>
 
       {/* Solid white background on purpose: backdrop-blur breaks images inside sticky headers in Android WebView and iOS WKWebView. */}
@@ -298,6 +383,9 @@ export default function Navbar({ cartCount = 0, categories = [], promo }: Navbar
           {searchForm("hidden flex-1 md:block md:max-w-xl lg:max-w-2xl", "search-desktop")}
 
           <div className="ml-auto flex items-center gap-1 sm:gap-2">
+            {/* small "Get app" button: website only */}
+            {/* {showGetApp && <GetAppButton />} */}
+
             {/* notifications bell: all screen sizes, signed-in customers only */}
             {user && <NotificationBell recipientId={user.uid} to="/notifications" />}
 
