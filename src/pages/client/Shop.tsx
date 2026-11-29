@@ -5,7 +5,7 @@ import Footer from "../../components/client/Footer";
 import ProductCard, { inr } from "../../components/client/Productcard";
 import { useCart } from "../../routes/client/ Cartcontext"; // ← adjust: your cart hook
 import { getErrorMessage } from "../../service/authService";
-import { getBanners, type Banner } from "../../service/ cmsservice";
+import { getBanners, type Banner } from "../../service/cmsservice";
 import { createCrud } from "../../service/firestoreCrud";
 import { getActiveOffers } from "../../service/offerService";
 import { getProducts } from "../../service/productService";

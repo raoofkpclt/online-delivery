@@ -5,8 +5,8 @@ import { gramsLabel, ratePerKgOf } from "./weight";
 export const BUSINESS = {
   name: "Rahath",
   tagline: "Groceries & Vegetables",
-  address: ["Shop address line 1", "City, Kerala - 000000"],
-  phone: "+91 80758 88900",
+  address: ["Elettil", "Koduvally, Kerala - 673572"],
+  phone: "+91 8943521125",
   gstin: "", // optional, e.g. "32ABCDE1234F1Z5". Leave empty to hide.
 };
 

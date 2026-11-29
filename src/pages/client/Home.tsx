@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import Navbar from "../../components/client/Navbar";
 import { useCart } from "../../routes/client/ Cartcontext"; // ← adjust: your cart hook
 import { getErrorMessage } from "../../service/authService";
-import { getBanners, type Banner, type Banners } from "../../service/ cmsservice";
+import { getBanners, type Banner, type Banners } from "../../service/cmsservice";
 import { createCrud } from "../../service/firestoreCrud";
 import { getActiveOffers } from "../../service/offerService";
 import { getProducts } from "../../service/productService";

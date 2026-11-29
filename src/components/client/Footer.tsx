@@ -119,11 +119,18 @@ export default function Footer({ categories = [] }: { categories?: Category[] })
           {/* columns */}
           <div className="grid gap-10 py-12 md:grid-cols-2 lg:grid-cols-12">
             <div className="lg:col-span-4">
-              <Link to="/" className="flex items-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40">
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-600 text-white">
-                  <Icon name="leaf" className="h-5 w-5" />
-                </span>
-                <span className="text-2xl font-bold tracking-tight text-white">{STORE.name}</span>
+              <Link
+                to="/"
+                aria-label={`${STORE.name} home`}
+                className="inline-block rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+              >
+                <img
+                  src="/icons/logo-badge.png"
+                  alt={STORE.name}
+                  width={96}
+                  height={48}
+                  className="h-12 w-auto rounded-lg"
+                />
               </Link>
               <p className="mt-4 max-w-xs text-sm leading-relaxed text-emerald-100/80">{STORE.tagline}</p>
 

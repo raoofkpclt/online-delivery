@@ -14,7 +14,7 @@ import {
   type Banner,
   type BannerSlot,
   type Banners,
-} from "../../service/ cmsservice"; // ← was "../../service/ cmsservice" (stray space), adjust if your file really is named that
+} from "../../service/cmsservice"; // ← was "../../service/ cmsservice" (stray space), adjust if your file really is named that
 import { useConfirm } from "./ConfirmModal";
 
 /* ───────── what each slot is (sizes come from the service) ───────── */

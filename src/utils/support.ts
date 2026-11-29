@@ -1,8 +1,8 @@
 /** Your store's contact details. Replace the placeholders. Used by the Orders page and the Footer. */
 export const SUPPORT = {
-  phone: "+91 8075888900", // shown to customers and used for call links
-  whatsapp: "918075888900", // digits only, with country code
-  email: "support@example.com",
+  phone: "+91 8943521125", // shown to customers and used for call links
+  whatsapp: "918943521125", // digits only, with country code
+  email: "rahathonlinestore@gmail.com",
 } as const;
 
 export const telHref = () => `tel:${SUPPORT.phone.replace(/[^\d+]/g, "")}`;

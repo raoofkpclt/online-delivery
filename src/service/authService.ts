@@ -87,7 +87,8 @@ let verifierEl: HTMLDivElement | null = null;
  */
 function getVerifier() {
   if (!verifier) {
-    const host = document.getElementById("recaptcha-container") ?? document.body;
+    const host =
+      document.getElementById("recaptcha-container") ?? document.body;
     verifierEl = document.createElement("div");
     host.appendChild(verifierEl);
     verifier = new RecaptchaVerifier(auth, verifierEl, { size: "invisible" });

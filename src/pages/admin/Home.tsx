@@ -3,6 +3,7 @@ import { Navigate, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { adminLogout, watchAdmin } from "../../service/adminAuthService";
 import type { UserProfile } from "../../utils/types";
 import Sidebar, { Icon } from "../../components/admin/Sidebar";
+import NotificationBell from "../../components/client/NotificationBell"; // ← adjust if your bell lives elsewhere
 
 const titles: Record<string, string> = {
   dashboard: "Dashboard",
@@ -12,11 +13,13 @@ const titles: Record<string, string> = {
   coupons: "Coupons & Offers",
   cms: "CMS",
   sales: "Sales Report",
+  notifications: "Notifications",
 };
 
 /**
  * Layout for every admin page (sidebar + header).
  * It also guards the pages: only signed-in users with isAdmin === true get in.
+ * The bell in the header shows unread new orders and messages for the shared admin inbox.
  */
 export default function Home() {
   const navigate = useNavigate();
@@ -72,8 +75,8 @@ export default function Home() {
       />
 
       <div className="lg:pl-64">
-        {/* header: light and clean, a little shorter on phones */}
-        <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b border-emerald-100 bg-white/90 px-3 shadow-sm shadow-emerald-900/5 backdrop-blur sm:h-16 sm:px-6 lg:px-8">
+        {/* header: light and clean, a little shorter on phones (solid white: blur can glitch in app WebViews) */}
+        <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b border-emerald-100 bg-white px-3 shadow-sm shadow-emerald-900/5 sm:h-16 sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <button
               onClick={() => setMenuOpen(true)}
@@ -87,7 +90,10 @@ export default function Home() {
             </h1>
           </div>
 
-          <div className="flex shrink-0 items-center gap-3">
+          <div className="flex shrink-0 items-center gap-1 sm:gap-3">
+            {/* notifications bell: "admin" = the shared admin inbox (new orders) */}
+            <NotificationBell recipientId="admin" to="/admin/notifications" />
+
             <div className="hidden min-w-0 text-right sm:block">
               <p className="max-w-48 truncate text-sm font-medium text-slate-900">{admin.name}</p>
               <p className="max-w-48 truncate text-xs text-slate-500">{admin.email}</p>

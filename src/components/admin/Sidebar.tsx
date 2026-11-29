@@ -1,4 +1,6 @@
 import { NavLink } from "react-router-dom";
+import { useUnreadCount } from "../../hooks/useNotifications";
+import { ADMIN_INBOX } from "../../service/notificationService";
 
 type Props = {
   open: boolean; // mobile drawer state
@@ -6,10 +8,13 @@ type Props = {
   onLogout: () => void;
 };
 
+const NOTIFICATIONS_PATH = "/admin/notifications";
+
 const links = [
   { to: "/admin/dashboard", label: "Dashboard", icon: "M4 4h7v7H4zM13 4h7v4h-7zM13 11h7v9h-7zM4 14h7v6H4z" },
   { to: "/admin/products", label: "Products", icon: "M21 8 12 3 3 8v8l9 5 9-5V8ZM3 8l9 5 9-5M12 13v8" },
   { to: "/admin/orders", label: "Orders", icon: "M6 7h12l1 13H5L6 7ZM9 7a3 3 0 0 1 6 0" },
+  { to: NOTIFICATIONS_PATH, label: "Notifications", icon: "M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0" },
   { to: "/admin/users", label: "Users", icon: "M16 20v-1a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v1M10 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM20 20v-1a4 4 0 0 0-3-3.9M15 4.2a3.5 3.5 0 0 1 0 6.6" },
   { to: "/admin/coupons", label: "Coupons & Offers", icon: "M3 12V4h8l10 10-8 8L3 12ZM7.5 7.5h.01" },
   { to: "/admin/cms", label: "CMS", icon: "M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5ZM14 3v5h5M9 13h6M9 17h6" },
@@ -34,6 +39,10 @@ export function Icon({ d, className = "h-5 w-5" }: { d: string; className?: stri
 }
 
 export default function Sidebar({ open, onClose, onLogout }: Props) {
+  // live number of unread admin notifications (new orders), shown next to "Notifications"
+  const unread = useUnreadCount(ADMIN_INBOX);
+  const unreadLabel = unread > 99 ? "99+" : String(unread);
+
   return (
     <>
       {/* mobile overlay */}
@@ -76,27 +85,36 @@ export default function Sidebar({ open, onClose, onLogout }: Props) {
 
         {/* links: taller tap targets on phones */}
         <nav className="flex-1 space-y-1 overflow-y-auto overscroll-contain px-3 py-4 lg:py-5">
-          {links.map((l) => (
-            <NavLink
-              key={l.to}
-              to={l.to}
-              onClick={onClose}
-              className={({ isActive }) =>
-                `flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/40 lg:py-2.5 ${
-                  isActive
-                    ? "bg-emerald-50 text-emerald-800 ring-1 ring-emerald-100"
-                    : "text-slate-600 hover:bg-slate-50 hover:text-slate-900 active:bg-slate-100"
-                }`
-              }
-            >
-              {({ isActive }) => (
-                <>
-                  <Icon d={l.icon} className={`h-5 w-5 ${isActive ? "text-emerald-600" : "text-slate-400"}`} />
-                  {l.label}
-                </>
-              )}
-            </NavLink>
-          ))}
+          {links.map((l) => {
+            const showBadge = l.to === NOTIFICATIONS_PATH && unread > 0;
+            return (
+              <NavLink
+                key={l.to}
+                to={l.to}
+                onClick={onClose}
+                aria-label={showBadge ? `${l.label}, ${unread} unread` : undefined}
+                className={({ isActive }) =>
+                  `flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/40 lg:py-2.5 ${
+                    isActive
+                      ? "bg-emerald-50 text-emerald-800 ring-1 ring-emerald-100"
+                      : "text-slate-600 hover:bg-slate-50 hover:text-slate-900 active:bg-slate-100"
+                  }`
+                }
+              >
+                {({ isActive }) => (
+                  <>
+                    <Icon d={l.icon} className={`h-5 w-5 ${isActive ? "text-emerald-600" : "text-slate-400"}`} />
+                    <span className="flex-1">{l.label}</span>
+                    {showBadge && (
+                      <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-red-600 px-1.5 text-[11px] font-semibold text-white">
+                        {unreadLabel}
+                      </span>
+                    )}
+                  </>
+                )}
+              </NavLink>
+            );
+          })}
         </nav>
 
         {/* logout: stays clear of the phone's home bar */}
