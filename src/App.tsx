@@ -118,7 +118,6 @@ const Cms = lazy(() => import("./components/admin/Cms"));
 const Report = lazy(() => import("./components/admin/Report"));
 const NotificationManagement = lazy(() => import("./components/admin/NotificationManagement"));
 
-/** Small spinner inside the admin layout, so the sidebar stays put while a tab loads. */
 const inAdmin = (page: ReactNode) => <Suspense fallback={<SectionLoader />}>{page}</Suspense>;
 
 function App() {
